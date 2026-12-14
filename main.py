@@ -13,7 +13,15 @@ sapatilhas = db["sneakers"]
 stock = db["stock"]
 marcas.create_index("name", unique=True)
 modelos.create_index([("brand_id", 1), ("name", 1)], unique=True)
-sapatilhas.create_index("sku", unique=True)
+sapatilhas.create_index("sku", 
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        unique=True)
 stock.create_index([("sneaker_id", 1), ("size", 1)], unique=True)
 stock.create_index("quantity")
 
