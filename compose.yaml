@@ -1,6 +1,8 @@
 services:
   catalogo-stock:
-    build: .
+    build: 
+      context: .
+      dockerfile: catalogo/Dockerfile
     ports:
       - "8001:8000"
     environment:

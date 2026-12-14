@@ -1,9 +1,12 @@
 FROM python:3.12
 
-RUN pip install requirements.txt
+WORKDIR /app
 
-COPY main.py /main.py
+COPY requirements.txt .
 
-COPY templates /templates
+RUN pip install --no-cache-dir -r requirements.txt
 
-CMD ["python", "/main.py"]
+COPY catalogo/main.py .
+COPY catalogo/templates ./templates
+
+CMD ["python", "main.py"]
