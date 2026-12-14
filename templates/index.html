@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo & Stock | Sapatilhas</title>
+  <style>
+    :root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#17221e;background:#f4f6f2;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.top{background:#173d32;color:#fff;padding:26px max(24px,calc((100vw - 1120px)/2))}.top h1{margin:0;font-size:26px}.top p{margin:6px 0 0;color:#d0dfd8}.wrap{max-width:1120px;margin:26px auto;padding:0 20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:16px}.card{background:white;border:1px solid #e1e8e2;border-radius:12px;padding:18px;box-shadow:0 4px 16px #13291a0b}.card h2{font-size:17px;margin:0 0 14px}.form{display:grid;gap:10px}input,select,button{font:inherit;border-radius:8px;padding:10px 12px}input,select{border:1px solid #ccd7ce;background:#fff;width:100%}button{border:0;background:#24694e;color:white;font-weight:650;cursor:pointer}button:hover{background:#194f3a}.toolbar{display:flex;gap:10px;margin-bottom:16px}.toolbar input{max-width:420px}.toolbar button{white-space:nowrap}.products{display:grid;gap:12px}.product{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.product h3{margin:0 0 5px;font-size:16px}.muted{color:#627169;font-size:13px}.sizes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pill{border-radius:20px;background:#edf5ef;padding:5px 9px;font-size:12px}.pill.out{background:#fff0eb;color:#a34124}.danger{background:#a94432}.note{font-size:12px;color:#627169;line-height:1.5}.status{min-height:20px;font-size:13px;color:#24694e}.empty{color:#627169;text-align:center;padding:24px}
+    @media(max-width:600px){.product{grid-template-columns:1fr}.toolbar{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header class="top"><h1>Catálogo & Stock</h1><p>Gestão de sapatilhas, modelos, tamanhos e disponibilidade</p></header>
+  <main class="wrap">
+    <div class="grid">
+      <section class="card"><h2>Nova marca</h2><form id="brand-form" class="form"><input name="name" placeholder="Nome da marca" required><button>Adicionar marca</button></form></section>
+      <section class="card"><h2>Novo modelo</h2><form id="model-form" class="form"><input name="name" placeholder="Nome do modelo" required><select name="brand_id" id="model-brand" required><option value="">Escolha uma marca</option></select><button>Adicionar modelo</button></form></section>
+      <section class="card"><h2>Nova sapatilha</h2><form id="product-form" class="form">
+        <input name="name" placeholder="Nome do produto / cor" required><input name="sku" placeholder="SKU único" required>
+        <select name="brand_id" id="product-brand" required><option value="">Escolha uma marca</option></select>
+        <select name="model_id" id="product-model" required><option value="">Escolha um modelo</option></select>
+        <input name="price" type="number" min="0.01" step="0.01" placeholder="Preço (€)" required>
+        <input name="sizes" placeholder="Stock por tamanho: 40:3, 41:5" aria-label="Stock por tamanho">
+        <button>Guardar sapatilha</button></form><p class="note">Indique os tamanhos e quantidades separados por vírgula, por exemplo 40:3, 41:5.</p></section>
+    </div>
+    <p id="status" class="status" role="status"></p>
+    <section class="card" style="margin-top:8px"><h2>Produtos</h2><div class="toolbar"><input id="search" placeholder="Pesquisar por nome ou SKU"><button id="refresh">Atualizar lista</button></div><div id="products" class="products"><div class="empty">A carregar…</div></div></section>
+  </main>
+<script>
+const $=s=>document.querySelector(s), statusEl=$('#status');
+async function api(url,options={}){const r=await fetch(url,{headers:{'Content-Type':'application/json'},...options});const d=await r.json();if(!r.ok)throw Error(d.error||'O pedido falhou');return d}
+function say(text, bad=false){statusEl.textContent=text;statusEl.style.color=bad?'#a94432':'#24694e'}
+async function loadRefs(){const brands=await api('/api/brands'), models=await api('/api/models');for(const id of ['model-brand','product-brand']){$(('#'+id)).innerHTML='<option value="">Escolha uma marca</option>'+brands.map(x=>`<option value="${x.id}">${x.name}</option>`).join('')};$('#product-model').innerHTML='<option value="">Escolha um modelo</option>'+models.map(x=>`<option value="${x.id}" data-brand="${x.brand_id}">${x.name}</option>`).join('')}
+$('#product-brand').addEventListener('change',e=>{for(const o of $('#product-model').options)if(o.value)o.hidden=o.dataset.brand!==e.target.value});
+$('#brand-form').addEventListener('submit',async e=>{e.preventDefault();try{await api('/api/brands',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});e.target.reset();say('Marca criada.');await loadRefs()}catch(x){say(x.message,true)}});
+$('#model-form').addEventListener('submit',async e=>{e.preventDefault();try{await api('/api/models',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});e.target.reset();say('Modelo criado.');await loadRefs()}catch(x){say(x.message,true)}});
+$('#product-form').addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.sizes=(d.sizes||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const [size,quantity]=x.split(':');return {size:Number(size),quantity:Number(quantity||0)}});d.price=Number(d.price);try{await api('/api/products',{method:'POST',body:JSON.stringify(d)});e.target.reset();say('Sapatilha criada.');await refresh()}catch(x){say(x.message,true)}});
+async function refresh(){try{const q=$('#search').value.trim();const items=await api('/api/products'+(q?'?q='+encodeURIComponent(q):''));$('#products').innerHTML=items.length?items.map(p=>`<article class="card product"><div><h3>${p.name}</h3><div class="muted">${p.brand||'—'} · ${p.model||'—'} · SKU ${p.sku} · € ${Number(p.price).toFixed(2)}</div><div class="sizes">${p.stock.length?p.stock.map(s=>`<span class="pill ${s.quantity===0?'out':''}">${s.size}: ${s.quantity} un.</span>`).join(''):'<span class="muted">Sem tamanhos/stock registado</span>'}</div></div><div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end"><button data-price="${p.id}" data-current="${p.price}">Alterar preço</button><button data-stock="${p.id}">Stock</button><button class="danger" data-delete="${p.id}">Apagar</button></div></article>`).join(''):'<div class="empty">Não foram encontrados produtos.</div>';document.querySelectorAll('[data-price]').forEach(b=>b.onclick=async()=>{const v=prompt('Novo preço (€):',b.dataset.current);if(v===null)return;try{await api('/api/products/'+b.dataset.price,{method:'PATCH',body:JSON.stringify({price:Number(v)})});say('Preço atualizado.');refresh()}catch(x){say(x.message,true)}});document.querySelectorAll('[data-stock]').forEach(b=>b.onclick=async()=>{const p=items.find(x=>x.id===b.dataset.stock);const size=prompt('Tamanho a atualizar (ex.: 41):');if(size===null)return;const current=p.stock.find(x=>Number(x.size)===Number(size));const quantity=prompt('Quantidade disponível:',current?current.quantity:0);if(quantity===null)return;try{await api('/api/products/'+p.id+'/stock/'+encodeURIComponent(size),{method:'PUT',body:JSON.stringify({quantity:Number(quantity)})});say('Stock atualizado.');refresh()}catch(x){say(x.message,true)}});document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(confirm('Apagar esta sapatilha e respetivo stock?'))try{await api('/api/products/'+b.dataset.delete,{method:'DELETE'});say('Produto apagado.');refresh()}catch(x){say(x.message,true)}})}catch(x){$('#products').innerHTML='<div class="empty">Não foi possível carregar os produtos.</div>';say(x.message,true)}}
+$('#refresh').onclick=refresh;$('#search').addEventListener('input',refresh);loadRefs().then(refresh).catch(x=>say(x.message,true));
+</script>
+</body></html>
+
