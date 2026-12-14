@@ -1,5 +1,5 @@
 services:
-  catalogo-stock:
+  catalogo:
     build: .
     ports:
       - "8001:8000"
@@ -10,7 +10,14 @@ services:
     depends_on:
       mongodb:
         condition: service_healthy
-
+  encomendas:
+    build: ./encomendas
+    scale: 1
+    ports:
+      - "8002:8000" 
+    environment:
+      MONGO_URI: mongodb://mongo:27017/
+      CATALOGO_URL: http://catalogo:8000
   mongodb:
     image: mongo:8.0-noble
     ports:
