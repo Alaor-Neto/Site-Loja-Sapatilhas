@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LOGIN</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;
+           background: #f4f5f7; color: #212529; font-family: "Segoe UI", Arial, sans-serif; }
+    main { width: 100%; max-width: 416px; background: #fff; padding: 40px 48px;
+           border: 1px solid #dee2e6; border-radius: 12px; box-shadow: 0 4px 14px #0000001a; }
+    h1 { margin: 0 0 24px; text-align: center; color: #0d6efd; font-size: 28px; }
+    .aviso { padding: 16px; margin-bottom: 20px; text-align: center; border-radius: 6px;
+             background: #d1e7dd; border: 1px solid #a3cfbb; }
+    .erro { background: #f8d7da; border-color: #f1aeb5; }
+    label { display: block; margin-bottom: 8px; color: #495057; }
+    input[type=text], input[type=password] { width: 100%; padding: 9px 12px; font: inherit;
+           border: 1px solid #dee2e6; border-radius: 6px; margin-bottom: 16px; }
+    .senha { display: flex; gap: 8px; align-items: flex-start; }
+    .senha button { padding: 9px 12px; font: inherit; cursor: pointer; background: #fff;
+           border: 1px solid #dee2e6; border-radius: 6px; color: #0d6efd; min-width: 92px; }
+    .manter { color: #212529; margin-bottom: 4px; }
+    small { display: block; margin: 0 0 20px 24px; color: #6c757d; line-height: 1.5; }
+    .principal { width: 100%; padding: 11px; font: inherit; font-weight: 600; cursor: pointer;
+           background: #0d6efd; color: #fff; border: 0; border-radius: 8px; }
+    p.link { text-align: center; margin: 20px 0 0; }
+    a { color: #0d6efd; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>LOGIN</h1>
+
+  {% for mensagem in get_flashed_messages() %}
+    <div class="aviso">{{ mensagem }}</div>
+  {% endfor %}
+  {% if erro %}<div class="aviso erro">{{ erro }}</div>{% endif %}
+
+  {% if utilizador %}
+    <div class="aviso">Sessão iniciada como <b>{{ utilizador }}</b>.</div>
+    <form method="post" action="/sair">
+      <button class="principal">Sair</button>
+    </form>
+  {% else %}
+    <form method="post" action="{{ '/registo' if modo == 'registo' else '/login' }}">
+      <label for="utilizador">Utilizador</label>
+      <input type="text" id="utilizador" name="utilizador" placeholder="EX: LOJA" required>
+
+      <label for="password">Palavra-passe</label>
+      <div class="senha">
+        <input type="password" id="password" name="password" placeholder="********" required>
+        <button type="button" id="revelar">Mostrar</button>
+      </div>
+
+      {% if modo == 'registo' %}
+        <button class="principal">Criar conta</button>
+      {% else %}
+        <label class="manter"><input type="checkbox" name="manter" checked> Manter sessão iniciada</label>
+        <small>Não pede o login outra vez neste aparelho, até clicar em <b>Sair</b>. Use só em aparelhos da loja.</small>
+        <button class="principal">Entrar no Sistema</button>
+      {% endif %}
+    </form>
+
+    <p class="link">
+      {% if modo == 'registo' %}<a href="/">Já tenho conta</a>
+      {% else %}<a href="/registo">Criar conta</a>{% endif %}
+    </p>
+
+    <script>
+      const campo = document.getElementById("password");
+      const botao = document.getElementById("revelar");
+      botao.onclick = () => {
+        const escondida = campo.type === "password";
+        campo.type = escondida ? "text" : "password";
+        botao.textContent = escondida ? "Ocultar" : "Mostrar";
+      };
+    </script>
+  {% endif %}
+</main>
+</body>
+</html>
