@@ -28,7 +28,7 @@
 </head>
 <body>
 <main>
-  <h1>LOGIN</h1>
+  <h1>{% if utilizador %}A minha conta{% else %}LOGIN{% endif %}</h1>
 
   {% for mensagem in get_flashed_messages() %}
     <div class="aviso">{{ mensagem }}</div>
@@ -36,9 +36,22 @@
   {% if erro %}<div class="aviso erro">{{ erro }}</div>{% endif %}
 
   {% if utilizador %}
-    <div class="aviso">Sessão iniciada como <b>{{ utilizador }}</b>.</div>
+    <p>Utilizador: <b>{{ utilizador }}</b></p>
     <p style="word-break: break-all">Token: <code>{{ token }}</code></p>
-    <form method="post" action="/sair">
+    <form method="post" action="/conta/password">
+      <label for="atual">Palavra-passe atual</label>
+      <div class="senha">
+        <input type="password" id="atual" name="atual" required>
+        <button type="button" onclick="mostrar('atual', this)">Mostrar</button>
+      </div>
+      <label for="nova">Nova palavra-passe</label>
+      <div class="senha">
+        <input type="password" id="nova" name="nova" required>
+        <button type="button" onclick="mostrar('nova', this)">Mostrar</button>
+      </div>
+      <button class="principal">Mudar palavra-passe</button>
+    </form>
+    <form method="post" action="/sair" style="margin-top: 12px">
       <button class="principal">Sair</button>
     </form>
   {% else %}
@@ -49,7 +62,7 @@
       <label for="password">Palavra-passe</label>
       <div class="senha">
         <input type="password" id="password" name="password" placeholder="********" required>
-        <button type="button" id="revelar">Mostrar</button>
+        <button type="button" onclick="mostrar('password', this)">Mostrar</button>
       </div>
 
       {% if modo == 'registo' %}
@@ -63,17 +76,15 @@
       {% if modo == 'registo' %}<a href="/">Já tenho conta</a>
       {% else %}<a href="/registo">Criar conta</a>{% endif %}
     </p>
-
-    <script>
-      const campo = document.getElementById("password");
-      const botao = document.getElementById("revelar");
-      botao.onclick = () => {
-        const escondida = campo.type === "password";
-        campo.type = escondida ? "text" : "password";
-        botao.textContent = escondida ? "Ocultar" : "Mostrar";
-      };
-    </script>
   {% endif %}
 </main>
+<script>
+  function mostrar(id, botao) {
+    const campo = document.getElementById(id);
+    const escondida = campo.type === "password";
+    campo.type = escondida ? "text" : "password";
+    botao.textContent = escondida ? "Ocultar" : "Mostrar";
+  }
+</script>
 </body>
 </html>

@@ -75,6 +75,27 @@ def registar():
     return redirect("/")
 
 
+@app.post("/conta/password")
+def mudar_password():
+    utilizador = session.get("utilizador")
+    if utilizador is None:  # sem login não há conta para editar
+        return redirect("/")
+
+    atual = request.form["atual"]
+    nova = request.form["nova"]
+    registo = colecao.find_one({"utilizador": utilizador})
+
+    if not check_password_hash(registo["password"], atual):
+        return pagina("login", "A palavra-passe atual está errada."), 400
+    if len(nova) < 8:
+        return pagina("login", "A nova palavra-passe precisa de 8 ou mais caracteres."), 400
+
+    colecao.update_one({"utilizador": utilizador},
+                       {"$set": {"password": generate_password_hash(nova)}})
+    flash("Palavra-passe alterada.")
+    return redirect("/")
+
+
 # os outros microserviços perguntam aqui de quem é o token
 @app.get("/token/<token>")
 def confirmar_token(token):
