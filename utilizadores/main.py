@@ -1,4 +1,5 @@
 import os
+import secrets
 from flask import Flask, flash, redirect, render_template, request, session
 from pymongo import MongoClient
 from pymongo.errors import DuplicateKeyError
@@ -22,7 +23,8 @@ def ler_formulario():
 
 def pagina(modo, erro=None):
     return render_template("login.html", modo=modo, erro=erro,
-                           utilizador=session.get("utilizador"))
+                           utilizador=session.get("utilizador"),
+                           token=session.get("token"))
 
 
 @app.get("/")
@@ -40,6 +42,11 @@ def login():
 
     session.clear()
     session["utilizador"] = utilizador
+
+    # cria um código aleatório e guarda-o no utilizador
+    token = secrets.token_hex(16)
+    colecao.update_one({"utilizador": utilizador}, {"$set": {"token": token}})
+    session["token"] = token
     return redirect("/")
 
 
@@ -68,8 +75,19 @@ def registar():
     return redirect("/")
 
 
+# os outros microserviços perguntam aqui de quem é o token
+@app.get("/token/<token>")
+def confirmar_token(token):
+    registo = colecao.find_one({"token": token})
+    if registo is None:
+        return {"erro": "token inválido"}, 401
+    return {"utilizador": registo["utilizador"]}
+
+
 @app.post("/sair")
 def sair():
+    # apaga o token, para deixar de ser aceite
+    colecao.update_one({"utilizador": session.get("utilizador")}, {"$set": {"token": ""}})
     session.clear()
     flash("Sessão terminada com sucesso.")
     return redirect("/")

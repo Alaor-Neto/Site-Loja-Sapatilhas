@@ -37,6 +37,7 @@
 
   {% if utilizador %}
     <div class="aviso">Sessão iniciada como <b>{{ utilizador }}</b>.</div>
+    <p style="word-break: break-all">Token: <code>{{ token }}</code></p>
     <form method="post" action="/sair">
       <button class="principal">Sair</button>
     </form>
