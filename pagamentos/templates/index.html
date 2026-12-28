@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pagamento | Sapatilhas</title>
+  <style>
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f4f6f2; color: #17221e; }
+    h1 { margin: 0; padding: 26px; background: #173d32; color: #fff; font-size: 26px; text-align: center; }
+    form { display: grid; gap: 10px; max-width: 380px; margin: 32px auto; padding: 22px;
+           background: #fff; border: 1px solid #e1e8e2; border-radius: 12px; }
+    input, button { font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid #ccd7ce; }
+    button { background: #24694e; color: #fff; border: 0; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Pagamento</h1>
+  <form method="post" action="/pagamentos">
+    <label for="token">Token (aparece depois do login)</label>
+    <input id="token" name="token" required>
+
+    <label for="encomenda_id">ID da encomenda</label>
+    <input id="encomenda_id" name="encomenda_id" required>
+
+    <label for="cartao">Cartão fictício (16 algarismos)</label>
+    <input id="cartao" name="cartao" maxlength="16" required>
+
+    <button>Pagar</button>
+  </form>
+</body>
+</html>

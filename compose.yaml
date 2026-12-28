@@ -33,6 +33,20 @@ services:
     depends_on:
       mongodb:
         condition: service_healthy
+  pagamentos:
+    build: ./pagamentos
+    ports:
+      - "8004:5000"
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/
+      UTILIZADORES_URL: http://utilizadores:5000
+      ENCOMENDAS_URL: http://encomendas:8000
+      CATALOGO_URL: http://catalogo-stock:8000
+    depends_on:
+      - mongodb
+      - utilizadores
+      - encomendas
+      - catalogo-stock
   mongodb:
     image: mongo:8.0-noble
     ports:
