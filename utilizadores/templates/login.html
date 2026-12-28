@@ -20,8 +20,6 @@
     .senha { display: flex; gap: 8px; align-items: flex-start; }
     .senha button { padding: 9px 12px; font: inherit; cursor: pointer; background: #fff;
            border: 1px solid #dee2e6; border-radius: 6px; color: #0d6efd; min-width: 92px; }
-    .manter { color: #212529; margin-bottom: 4px; }
-    small { display: block; margin: 0 0 20px 24px; color: #6c757d; line-height: 1.5; }
     .principal { width: 100%; padding: 11px; font: inherit; font-weight: 600; cursor: pointer;
            background: #0d6efd; color: #fff; border: 0; border-radius: 8px; }
     p.link { text-align: center; margin: 20px 0 0; }
@@ -56,8 +54,6 @@
       {% if modo == 'registo' %}
         <button class="principal">Criar conta</button>
       {% else %}
-        <label class="manter"><input type="checkbox" name="manter" checked> Manter sessão iniciada</label>
-        <small>Não pede o login outra vez neste aparelho, até clicar em <b>Sair</b>. Use só em aparelhos da loja.</small>
         <button class="principal">Entrar no Sistema</button>
       {% endif %}
     </form>

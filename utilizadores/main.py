@@ -1,6 +1,4 @@
 import os
-from datetime import timedelta
-
 from flask import Flask, flash, redirect, render_template, request, session
 from pymongo import MongoClient
 from pymongo.errors import DuplicateKeyError
@@ -9,8 +7,6 @@ from werkzeug.security import check_password_hash, generate_password_hash
 app = Flask(__name__)
 # chave que assina o cookie da sessão
 app.secret_key = os.getenv("SECRET_KEY", "chave-de-desenvolvimento")
-# duração da sessão quando se escolhe "Manter sessão iniciada"
-app.permanent_session_lifetime = timedelta(days=365)
 
 uri = os.getenv("MONGO_URI", "mongodb://mongodb:27017/")
 cliente = MongoClient(uri, serverSelectionTimeoutMS=3000)
@@ -44,7 +40,6 @@ def login():
 
     session.clear()
     session["utilizador"] = utilizador
-    session.permanent = "manter" in request.form
     return redirect("/")
 
 
