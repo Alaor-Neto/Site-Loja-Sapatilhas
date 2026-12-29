@@ -13,8 +13,8 @@
     main { max-width: 420px; margin: 32px auto; padding: 22px; background: #fff;
            border: 1px solid #e1e8e2; border-radius: 12px; box-shadow: 0 4px 16px #13291a0b; }
     label { display: block; margin: 12px 0 6px; font-size: 13px; color: #627169; }
-    input, button { font: inherit; padding: 10px 12px; border-radius: 8px; }
-    input { width: 100%; min-width: 0; border: 1px solid #ccd7ce; }
+    input, select, button { font: inherit; padding: 10px 12px; border-radius: 8px; }
+    input, select { width: 100%; min-width: 0; border: 1px solid #ccd7ce; }
     button { border: 0; background: #24694e; color: #fff; font-weight: 600; cursor: pointer; }
     button:hover { background: #194f3a; }
     .senha { display: flex; gap: 8px; }
@@ -29,18 +29,30 @@
 <body>
   <header class="top"><h1>Pagamento</h1><p>Loja de sapatilhas</p></header>
   <main>
-  <form method="post" action="/pagamentos">
-    <label for="token">Token (aparece depois do login)</label>
-    <input id="token" name="token" required>
+    {% if mensagem %}<div class="aviso">{{ mensagem }}</div>{% endif %}
 
-    <label for="encomenda_id">ID da encomenda</label>
-    <input id="encomenda_id" name="encomenda_id" required>
+    {% if not utilizador %}
+      <p>Faça <a href="http://localhost:8003">login</a> para pagar.</p>
+    {% else %}
+      <p>Cliente: <b>{{ utilizador }}</b> · <a href="http://localhost:8003">A minha conta</a></p>
+      {% if encomendas %}
+        <form method="post" action="/pagamentos">
+          <label for="encomenda_id">Encomenda</label>
+          <select id="encomenda_id" name="encomenda_id">
+            {% for e in encomendas %}
+              <option value="{{ e.id }}">{{ e.nome }}, tamanho {{ e.tamanho }}: {{ "%.2f"|format(e.valor) }} €</option>
+            {% endfor %}
+          </select>
 
-    <label for="cartao">Cartão fictício (16 algarismos)</label>
-    <input id="cartao" name="cartao" maxlength="16" required>
+          <label for="cartao">Cartão fictício (16 algarismos)</label>
+          <input id="cartao" name="cartao" maxlength="16" required>
 
-    <button class="principal">Pagar</button>
-  </form>
+          <button class="principal">Pagar</button>
+        </form>
+      {% else %}
+        <p>Não tem encomendas por pagar.</p>
+      {% endif %}
+    {% endif %}
   </main>
 </body>
 </html>

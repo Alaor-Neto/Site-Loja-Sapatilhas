@@ -23,8 +23,7 @@ def ler_formulario():
 
 def pagina(modo, erro=None):
     return render_template("login.html", modo=modo, erro=erro,
-                           utilizador=session.get("utilizador"),
-                           token=session.get("token"))
+                           utilizador=session.get("utilizador"))
 
 
 @app.get("/")
@@ -46,8 +45,10 @@ def login():
     # cria um código aleatório e guarda-o no utilizador
     token = secrets.token_hex(16)
     colecao.update_one({"utilizador": utilizador}, {"$set": {"token": token}})
-    session["token"] = token
-    return redirect("/")
+    # o token vai num cookie: o navegador envia-o também aos pagamentos
+    resposta = redirect("/")
+    resposta.set_cookie("token", token, httponly=True)
+    return resposta
 
 
 @app.get("/registo")
@@ -111,7 +112,9 @@ def sair():
     colecao.update_one({"utilizador": session.get("utilizador")}, {"$set": {"token": ""}})
     session.clear()
     flash("Sessão terminada com sucesso.")
-    return redirect("/")
+    resposta = redirect("/")
+    resposta.delete_cookie("token")
+    return resposta
 
 
 if __name__ == "__main__":
