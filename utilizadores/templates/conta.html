@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}A minha conta{% endblock %}
+{% block conteudo %}
+  <h1>A minha conta</h1>
+  <dl>
+    <dt>Utilizador (para entrar)</dt><dd><b>{{ utilizador }}</b></dd>
+  </dl>
+
+  <div class="grelha">
+    <section class="caixa">
+      <h2>Nome</h2>
+      <p class="suave">É o nome que aparece no topo das páginas.</p>
+      <form method="post" action="/conta/nome">
+        <label for="nome">Nome</label>
+        <input type="text" id="nome" name="nome" value="{{ nome }}" maxlength="40" required>
+        <button class="principal">Guardar nome</button>
+      </form>
+    </section>
+
+    <section class="caixa">
+      <h2>Palavra-passe</h2>
+      <p class="suave">A nova precisa de 8 ou mais caracteres.</p>
+      <form method="post" action="/conta/password">
+        <label for="atual">Palavra-passe atual</label>
+        <div class="senha">
+          <input type="password" id="atual" name="atual" required autocomplete="current-password">
+          <button type="button" onclick="mostrar('atual', this)">Mostrar</button>
+        </div>
+        <label for="nova">Nova palavra-passe</label>
+        <div class="senha">
+          <input type="password" id="nova" name="nova" required minlength="8" autocomplete="new-password">
+          <button type="button" onclick="mostrar('nova', this)">Mostrar</button>
+        </div>
+        <button class="principal">Mudar palavra-passe</button>
+      </form>
+    </section>
+  </div>
+{% endblock %}

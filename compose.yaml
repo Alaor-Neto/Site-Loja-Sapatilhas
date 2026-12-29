@@ -42,6 +42,7 @@ services:
       UTILIZADORES_URL: http://utilizadores:5000
       ENCOMENDAS_URL: http://encomendas:8000
       CATALOGO_URL: http://catalogo-stock:8000
+      SECRET_KEY: muda-esta-chave
     depends_on:
       - mongodb
       - utilizadores

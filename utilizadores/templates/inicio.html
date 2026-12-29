@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Início{% endblock %}
+{% block conteudo %}
+  <h1>Olá, {{ nome }}</h1>
+  <p class="suave">Escolha para onde quer ir.</p>
+
+  <div class="grelha menu">
+    <a class="caixa atalho" href="http://localhost:8001" target="_blank" rel="noopener">
+      <h2>Catálogo e stock</h2>
+      <p class="suave">Sapatilhas, preços e tamanhos disponíveis.</p>
+      <b>Abrir catálogo</b>
+    </a>
+    <a class="caixa atalho" href="http://localhost:8002/encomendas?utilizador={{ utilizador|urlencode }}" target="_blank" rel="noopener">
+      <h2>Encomendas</h2>
+      <p class="suave">As suas encomendas e o estado de cada uma.</p>
+      <b>Abrir encomendas</b>
+    </a>
+    <a class="caixa atalho" href="http://localhost:8004">
+      <h2>Pagamentos</h2>
+      <p class="suave">Pagar encomendas pendentes e ver o histórico.</p>
+      <b>Abrir pagamentos</b>
+    </a>
+    <a class="caixa atalho" href="/conta">
+      <h2>A minha conta</h2>
+      <p class="suave">Alterar o nome e a palavra-passe.</p>
+      <b>Abrir a conta</b>
+    </a>
+  </div>
+{% endblock %}

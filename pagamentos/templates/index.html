@@ -3,55 +3,119 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pagamento | Sapatilhas</title>
+  <title>Pagamentos | Loja de Sapatilhas</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: Inter, "Segoe UI", Arial, sans-serif; background: #f4f6f2; color: #17221e; }
-    .top { background: #173d32; color: #fff; padding: 26px max(24px, calc((100vw - 1120px) / 2)); }
-    .top h1 { margin: 0; font-size: 26px; }
-    .top p { margin: 6px 0 0; color: #d0dfd8; }
-    main { max-width: 420px; margin: 32px auto; padding: 22px; background: #fff;
-           border: 1px solid #e1e8e2; border-radius: 12px; box-shadow: 0 4px 16px #13291a0b; }
-    label { display: block; margin: 12px 0 6px; font-size: 13px; color: #627169; }
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f4f6f2; color: #17221e; }
+    a { color: #24694e; }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    h2 { margin: 0 0 6px; font-size: 18px; }
+    .suave { color: #627169; margin: 0; }
+    label { display: block; margin: 14px 0 6px; font-size: 14px; color: #627169; }
     input, select, button { font: inherit; padding: 10px 12px; border-radius: 8px; }
-    input, select { width: 100%; min-width: 0; border: 1px solid #ccd7ce; }
+    input, select { width: 100%; min-width: 0; border: 1px solid #ccd7ce; background: #fff; }
     button { border: 0; background: #24694e; color: #fff; font-weight: 600; cursor: pointer; }
     button:hover { background: #194f3a; }
-    .senha { display: flex; gap: 8px; }
-    .senha button { min-width: 92px; background: #edf5ef; color: #194f3a; }
+    :focus-visible { outline: 3px solid #e0a100; outline-offset: 2px; }
     .principal { width: 100%; margin-top: 18px; }
-    .aviso { padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; background: #edf5ef; color: #194f3a; }
-    .erro { background: #fff0eb; color: #a34124; }
-    .link { text-align: center; font-size: 14px; }
-    a { color: #24694e; }
+    .aviso { padding: 12px 14px; margin-bottom: 18px; border-radius: 8px; background: #dcefe2; color: #194f3a; }
+    .erro { background: #fde6dd; color: #8f3418; }
+    .caixa { background: #fff; border: 1px solid #e1e8e2; border-radius: 12px; padding: 22px; }
+
+    /* barra do topo: só aparece depois do login */
+    .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; background: #173d32; color: #fff;
+             padding: 12px max(20px, calc((100% - 960px) / 2)); }
+    .marca { font-weight: 700; }
+    .barra nav { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+    .barra nav a { color: #d0dfd8; text-decoration: none; padding: 8px 12px; border-radius: 8px; }
+    .barra nav a:hover { background: #24694e; color: #fff; }
+    .barra nav a.ativo { background: #fff; color: #173d32; font-weight: 600; }
+    .quem { display: flex; align-items: center; gap: 10px; }
+    .inicial { width: 32px; height: 32px; border-radius: 50%; background: #f2c14e; color: #173d32;
+               display: grid; place-items: center; font-weight: 700; }
+    .barra button { background: transparent; border: 1px solid #7fa596; padding: 6px 12px; }
+    main { max-width: 960px; margin: 28px auto; padding: 0 20px; }
+    .grelha { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-top: 20px; }
+    .tabela { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #e1e8e2; }
+    td + td { white-space: nowrap; }
+    th { color: #627169; font-weight: 600; font-size: 14px; }
+    .estado { padding: 3px 10px; border-radius: 20px; background: #dcefe2; color: #194f3a; font-size: 13px; }
+    .estado.recusado { background: #fde6dd; color: #8f3418; }
   </style>
 </head>
 <body>
-  <header class="top"><h1>Pagamento</h1><p>Loja de sapatilhas</p></header>
+  {% if utilizador %}
+  <header class="barra">
+    <span class="marca">Loja de Sapatilhas</span>
+    <nav aria-label="Menu principal">
+      <a href="http://localhost:8003/" >Início</a>
+      <a href="/" class="ativo" aria-current="page">Pagamentos</a>
+      <a href="http://localhost:8003/conta" >A minha conta</a>
+    </nav>
+    <div class="quem">
+      <span class="inicial" aria-hidden="true">{{ nome[0]|upper }}</span>
+      <span>{{ nome }}</span>
+      <form method="post" action="http://localhost:8003/sair"><button>Sair</button></form>
+    </div>
+  </header>
+  {% endif %}
   <main>
-    {% if mensagem %}<div class="aviso">{{ mensagem }}</div>{% endif %}
+    {% for tipo, mensagem in get_flashed_messages(with_categories=true) %}
+      <div class="aviso {{ tipo }}" role="status">{{ mensagem }}</div>
+    {% endfor %}
+    <h1>Pagamentos</h1>
 
-    {% if not utilizador %}
-      <p>Faça <a href="http://localhost:8003">login</a> para pagar.</p>
+    {% if indisponivel %}
+      <div class="aviso erro" role="alert">Um dos serviços não respondeu. Tente outra vez daqui a pouco.</div>
+      <p><a href="http://localhost:8003">Voltar ao início</a></p>
+    {% elif not utilizador %}
+      <p>Para pagar, primeiro <a href="http://localhost:8003">entre na sua conta</a>.</p>
     {% else %}
-      <p>Cliente: <b>{{ utilizador }}</b> · <a href="http://localhost:8003">A minha conta</a></p>
-      {% if encomendas %}
-        <form method="post" action="/pagamentos">
-          <label for="encomenda_id">Encomenda</label>
-          <select id="encomenda_id" name="encomenda_id">
-            {% for e in encomendas %}
-              <option value="{{ e.id }}">{{ e.nome }}, tamanho {{ e.tamanho }}: {{ "%.2f"|format(e.valor) }} €</option>
-            {% endfor %}
-          </select>
+      <div class="grelha">
+        <section class="caixa">
+          <h2>Pagar uma encomenda</h2>
+          {% if encomendas %}
+            <form method="post" action="/pagamentos">
+              <label for="encomenda_id">Encomenda pendente</label>
+              <select id="encomenda_id" name="encomenda_id">
+                {% for e in encomendas %}
+                  <option value="{{ e.id }}">{{ e.nome }}, tamanho {{ e.tamanho }}, {{ e.quantidade }} un.: {{ "%.2f"|format(e.valor) }} €</option>
+                {% endfor %}
+              </select>
 
-          <label for="cartao">Cartão fictício (16 algarismos)</label>
-          <input id="cartao" name="cartao" maxlength="16" required>
+              <label for="cartao">Cartão fictício (16 algarismos)</label>
+              <input id="cartao" name="cartao" inputmode="numeric" maxlength="19" placeholder="1111 2222 3333 4444" required>
+              <button class="principal">Pagar</button>
+            </form>
+            <p class="suave" style="margin-top: 12px">Simulação: um cartão terminado em 0000 é recusado.</p>
+          {% else %}
+            <p class="suave">Não tem encomendas por pagar.</p>
+          {% endif %}
+        </section>
 
-          <button class="principal">Pagar</button>
-        </form>
-      {% else %}
-        <p>Não tem encomendas por pagar.</p>
-      {% endif %}
+        <section class="caixa">
+          <h2>Histórico</h2>
+          {% if historico %}
+            <div class="tabela">
+              <table>
+                <tr><th>Produto</th><th>Valor</th><th>Cartão</th><th>Estado</th></tr>
+                {% for p in historico %}
+                  <tr>
+                    <td>{{ p.produto or "Encomenda" }}{% if p.tamanho %} ({{ p.tamanho }}){% endif %}</td>
+                    <td>{{ "%.2f"|format(p.valor) }} €</td>
+                    <td>•••• {{ p.cartao }}</td>
+                    <td><span class="estado {{ p.estado }}">{{ p.estado }}</span></td>
+                  </tr>
+                {% endfor %}
+              </table>
+            </div>
+          {% else %}
+            <p class="suave">Ainda não fez nenhum pagamento.</p>
+          {% endif %}
+        </section>
+      </div>
     {% endif %}
   </main>
 </body>

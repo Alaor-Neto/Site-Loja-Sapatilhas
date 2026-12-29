@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{% endblock %} | Loja de Sapatilhas</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f4f6f2; color: #17221e; }
+    a { color: #24694e; }
+    h1 { margin: 0 0 6px; font-size: 26px; }
+    h2 { margin: 0 0 6px; font-size: 18px; }
+    .suave { color: #627169; margin: 0; }
+    label { display: block; margin: 14px 0 6px; font-size: 14px; color: #627169; }
+    input, select, button { font: inherit; padding: 10px 12px; border-radius: 8px; }
+    input, select { width: 100%; min-width: 0; border: 1px solid #ccd7ce; background: #fff; }
+    button { border: 0; background: #24694e; color: #fff; font-weight: 600; cursor: pointer; }
+    button:hover { background: #194f3a; }
+    :focus-visible { outline: 3px solid #e0a100; outline-offset: 2px; }
+    .principal { width: 100%; margin-top: 18px; }
+    .aviso { padding: 12px 14px; margin-bottom: 18px; border-radius: 8px; background: #dcefe2; color: #194f3a; }
+    .erro { background: #fde6dd; color: #8f3418; }
+    .caixa { background: #fff; border: 1px solid #e1e8e2; border-radius: 12px; padding: 22px; }
+
+    /* barra do topo: só aparece depois do login */
+    .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; background: #173d32; color: #fff;
+             padding: 12px max(20px, calc((100% - 960px) / 2)); }
+    .marca { font-weight: 700; }
+    .barra nav { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+    .barra nav a { color: #d0dfd8; text-decoration: none; padding: 8px 12px; border-radius: 8px; }
+    .barra nav a:hover { background: #24694e; color: #fff; }
+    .barra nav a.ativo { background: #fff; color: #173d32; font-weight: 600; }
+    .quem { display: flex; align-items: center; gap: 10px; }
+    .inicial { width: 32px; height: 32px; border-radius: 50%; background: #f2c14e; color: #173d32;
+               display: grid; place-items: center; font-weight: 700; }
+    .barra button { background: transparent; border: 1px solid #7fa596; padding: 6px 12px; }
+    main { max-width: 960px; margin: 28px auto; padding: 0 20px; }
+    .grelha { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-top: 20px; }
+    .menu { grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); }
+    .atalho { display: block; text-decoration: none; color: inherit; border-top: 5px solid #24694e; }
+    .atalho:hover { border-color: #f2c14e; box-shadow: 0 6px 18px #13291a1a; }
+    .atalho b { color: #24694e; }
+    .atalho p { margin: 0 0 14px; }
+    .senha { display: flex; gap: 8px; }
+    .senha button { min-width: 92px; background: #edf5ef; color: #194f3a; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 12px 0 0; }
+    dt { color: #627169; } dd { margin: 0; }
+  </style>
+</head>
+<body>
+  <header class="barra">
+    <span class="marca">Loja de Sapatilhas</span>
+    <nav aria-label="Menu principal">
+      <a href="/" {% if ativo == 'inicio' %}class="ativo" aria-current="page"{% endif %}>Início</a>
+      <a href="http://localhost:8004" {% if ativo == 'pagamentos' %}class="ativo" aria-current="page"{% endif %}>Pagamentos</a>
+      <a href="/conta" {% if ativo == 'conta' %}class="ativo" aria-current="page"{% endif %}>A minha conta</a>
+    </nav>
+    <div class="quem">
+      <span class="inicial" aria-hidden="true">{{ nome[0]|upper }}</span>
+      <span>{{ nome }}</span>
+      <form method="post" action="/sair"><button>Sair</button></form>
+    </div>
+  </header>
+  <main>
+    {% for tipo, mensagem in get_flashed_messages(with_categories=true) %}
+      <div class="aviso {{ tipo }}" role="status">{{ mensagem }}</div>
+    {% endfor %}
+    {% block conteudo %}{% endblock %}
+  </main>
+  <script>
+    function mostrar(id, botao) {
+      const campo = document.getElementById(id);
+      const escondida = campo.type === "password";
+      campo.type = escondida ? "text" : "password";
+      botao.textContent = escondida ? "Ocultar" : "Mostrar";
+    }
+  </script>
+</body>
+</html>
