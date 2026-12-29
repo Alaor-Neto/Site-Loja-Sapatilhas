@@ -5,16 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pagamento | Sapatilhas</title>
   <style>
-    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f4f6f2; color: #17221e; }
-    h1 { margin: 0; padding: 26px; background: #173d32; color: #fff; font-size: 26px; text-align: center; }
-    form { display: grid; gap: 10px; max-width: 380px; margin: 32px auto; padding: 22px;
-           background: #fff; border: 1px solid #e1e8e2; border-radius: 12px; }
-    input, button { font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid #ccd7ce; }
-    button { background: #24694e; color: #fff; border: 0; cursor: pointer; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, "Segoe UI", Arial, sans-serif; background: #f4f6f2; color: #17221e; }
+    .top { background: #173d32; color: #fff; padding: 26px max(24px, calc((100vw - 1120px) / 2)); }
+    .top h1 { margin: 0; font-size: 26px; }
+    .top p { margin: 6px 0 0; color: #d0dfd8; }
+    main { max-width: 420px; margin: 32px auto; padding: 22px; background: #fff;
+           border: 1px solid #e1e8e2; border-radius: 12px; box-shadow: 0 4px 16px #13291a0b; }
+    label { display: block; margin: 12px 0 6px; font-size: 13px; color: #627169; }
+    input, button { font: inherit; padding: 10px 12px; border-radius: 8px; }
+    input { width: 100%; min-width: 0; border: 1px solid #ccd7ce; }
+    button { border: 0; background: #24694e; color: #fff; font-weight: 600; cursor: pointer; }
+    button:hover { background: #194f3a; }
+    .senha { display: flex; gap: 8px; }
+    .senha button { min-width: 92px; background: #edf5ef; color: #194f3a; }
+    .principal { width: 100%; margin-top: 18px; }
+    .aviso { padding: 10px 12px; margin-bottom: 12px; border-radius: 8px; background: #edf5ef; color: #194f3a; }
+    .erro { background: #fff0eb; color: #a34124; }
+    .link { text-align: center; font-size: 14px; }
+    a { color: #24694e; }
   </style>
 </head>
 <body>
-  <h1>Pagamento</h1>
+  <header class="top"><h1>Pagamento</h1><p>Loja de sapatilhas</p></header>
+  <main>
   <form method="post" action="/pagamentos">
     <label for="token">Token (aparece depois do login)</label>
     <input id="token" name="token" required>
@@ -25,7 +39,8 @@
     <label for="cartao">Cartão fictício (16 algarismos)</label>
     <input id="cartao" name="cartao" maxlength="16" required>
 
-    <button>Pagar</button>
+    <button class="principal">Pagar</button>
   </form>
+  </main>
 </body>
 </html>
